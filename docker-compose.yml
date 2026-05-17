@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:16
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: todoapp
+
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./backend/init:/docker-entrypoint-initdb.d
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: backend_app
+
+    ports:
+      - "5050:5050"
+
+    depends_on:
+      - postgres
+
+  frontend:
+
+    build: ./frontend
+    container_name: frontend_app
+
+    ports:
+      - "5173:80"
+
+    depends_on:
+      - backend
+
+
+volumes:
+  pgdata:
