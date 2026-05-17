@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: Cloud Native CI
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -24,16 +24,20 @@ jobs:
           cd backend
           npm install
 
-      - name: Backend build check
+      - name: Backend syntax check
         run: |
           cd backend
           node --check index.js
+
+      - name: Build backend Docker image
+        run: |
+          docker build -t backend-image ./backend
 
   frontend:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -50,3 +54,7 @@ jobs:
         run: |
           cd frontend
           npm run build
+
+      - name: Build frontend Docker image
+        run: |
+          docker build -t frontend-image ./frontend
